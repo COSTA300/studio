@@ -82,6 +82,7 @@ export function SignupForm() {
           const result = await signInWithPopup(auth, provider);
           const user = result.user;
           const userProfileRef = doc(firestore, `users/${user.uid}/userProfile`, 'main');
+          const accountType = form.getValues("accountType");
 
           const profileData = {
               id: user.uid,
@@ -90,6 +91,7 @@ export function SignupForm() {
               email: user.email,
               currencyPreference: 'ZAR',
               notificationPreferences: 'daily',
+              accountType: accountType,
           };
 
           setDocumentNonBlocking(userProfileRef, profileData, { merge: true });

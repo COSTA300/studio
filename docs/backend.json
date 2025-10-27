@@ -34,6 +34,10 @@
         "businessInformationId": {
           "type": "string",
           "description": "Reference to BusinessInformation. (Relationship: UserProfile 1:1 BusinessInformation)"
+        },
+        "accountType": {
+          "type": "string",
+          "description": "The type of account the user has (e.g., personal, enterprise)."
         }
       },
       "required": [
