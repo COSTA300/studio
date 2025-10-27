@@ -1,4 +1,3 @@
-
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -10,6 +9,11 @@ import { Input } from "@/components/ui/input";
 import { useRouter } from "next/navigation";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Gmail, LinkedIn, Outlook } from "@/components/auth/social-icons";
+import { useAuth, useFirestore } from "@/firebase";
+import { createUserWithEmailAndPassword, GoogleAuthProvider, OAuthProvider, signInWithPopup } from "firebase/auth";
+import { useToast } from "@/hooks/use-toast";
+import { doc } from "firebase/firestore";
+import { setDocumentNonBlocking } from "@/firebase/non-blocking-updates";
 
 const formSchema = z.object({
   name: z.string().min(2, { message: "Name must be at least 2 characters." }),
@@ -22,17 +26,83 @@ const formSchema = z.object({
 
 export function SignupForm() {
     const router = useRouter();
+    const auth = useAuth();
+    const firestore = useFirestore();
+    const { toast } = useToast();
+
     const form = useForm<z.infer<typeof formSchema>>({
         resolver: zodResolver(formSchema),
         defaultValues: { name: "", email: "", password: "", accountType: "personal" },
     });
 
-    function onSubmit(values: z.infer<typeof formSchema>) {
-        console.log(values);
-        // In a real app, you would handle user creation here,
-        // potentially using the accountType to set roles or subscription levels.
-        router.push("/dashboard");
+    async function onSubmit(values: z.infer<typeof formSchema>) {
+        try {
+            const userCredential = await createUserWithEmailAndPassword(auth, values.email, values.password);
+            const user = userCredential.user;
+            
+            const userProfileRef = doc(firestore, `users/${user.uid}/userProfile`, 'main');
+            
+            const profileData = {
+                id: user.uid,
+                firstName: values.name.split(' ')[0],
+                lastName: values.name.split(' ').slice(1).join(' ') || '',
+                email: values.email,
+                currencyPreference: 'ZAR',
+                notificationPreferences: 'daily',
+                accountType: values.accountType,
+            };
+            
+            setDocumentNonBlocking(userProfileRef, profileData, { merge: true });
+
+            router.push("/dashboard");
+        } catch (error: any) {
+             toast({
+                variant: "destructive",
+                title: "Sign Up Failed",
+                description: error.message,
+            });
+        }
     }
+
+    const handleSocialLogin = async (providerName: 'google' | 'microsoft' | 'linkedin') => {
+        let provider;
+        if (providerName === 'google') {
+          provider = new GoogleAuthProvider();
+        } else if (providerName === 'microsoft') {
+          provider = new OAuthProvider('microsoft.com');
+        } else {
+           toast({
+            title: "LinkedIn Login",
+            description: "LinkedIn login is not yet supported in this demo.",
+          });
+          return;
+        }
+
+        try {
+          const result = await signInWithPopup(auth, provider);
+          const user = result.user;
+          const userProfileRef = doc(firestore, `users/${user.uid}/userProfile`, 'main');
+
+          const profileData = {
+              id: user.uid,
+              firstName: user.displayName?.split(' ')[0] || '',
+              lastName: user.displayName?.split(' ').slice(1).join(' ') || '',
+              email: user.email,
+              currencyPreference: 'ZAR',
+              notificationPreferences: 'daily',
+          };
+
+          setDocumentNonBlocking(userProfileRef, profileData, { merge: true });
+          router.push('/dashboard');
+        } catch (error: any) {
+          toast({
+            variant: "destructive",
+            title: "Social Login Failed",
+            description: error.message,
+          });
+        }
+    };
+
 
   return (
     <div className="space-y-4">
@@ -123,13 +193,13 @@ export function SignupForm() {
         </div>
       </div>
        <div className="grid grid-cols-3 gap-2">
-        <Button variant="outline">
+        <Button variant="outline" onClick={() => handleSocialLogin('google')}>
           <Gmail />
         </Button>
-        <Button variant="outline">
+        <Button variant="outline" onClick={() => handleSocialLogin('microsoft')}>
           <Outlook />
         </Button>
-        <Button variant="outline">
+        <Button variant="outline" onClick={() => handleSocialLogin('linkedin')}>
           <LinkedIn />
         </Button>
       </div>

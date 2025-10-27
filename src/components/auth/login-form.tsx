@@ -1,4 +1,3 @@
-
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -10,6 +9,9 @@ import { Input } from "@/components/ui/input";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Gmail, LinkedIn, Outlook } from "@/components/auth/social-icons";
+import { useAuth } from "@/firebase";
+import { signInWithEmailAndPassword, signInWithPopup, GoogleAuthProvider, OAuthProvider } from "firebase/auth";
+import { useToast } from "@/hooks/use-toast";
 
 const formSchema = z.object({
   email: z.string().email({ message: "Please enter a valid email address." }),
@@ -18,16 +20,54 @@ const formSchema = z.object({
 
 export function LoginForm() {
   const router = useRouter();
+  const auth = useAuth();
+  const { toast } = useToast();
+
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
     defaultValues: { email: "", password: "" },
   });
 
-  function onSubmit(values: z.infer<typeof formSchema>) {
-    console.log(values);
-    // In a real app, you would handle authentication here
-    router.push("/dashboard");
+  async function onSubmit(values: z.infer<typeof formSchema>) {
+    try {
+      await signInWithEmailAndPassword(auth, values.email, values.password);
+      router.push("/dashboard");
+    } catch (error: any) {
+      toast({
+        variant: "destructive",
+        title: "Login Failed",
+        description: error.message,
+      });
+    }
   }
+
+  const handleSocialLogin = async (providerName: 'google' | 'microsoft' | 'linkedin') => {
+    let provider;
+    if (providerName === 'google') {
+      provider = new GoogleAuthProvider();
+    } else if (providerName === 'microsoft') {
+      provider = new OAuthProvider('microsoft.com');
+    } else {
+      // Assuming LinkedIn for now, though Firebase doesn't have a native LinkedIn provider.
+      // This would require a custom auth flow. For now, we can show a toast.
+       toast({
+        title: "LinkedIn Login",
+        description: "LinkedIn login is not yet supported in this demo.",
+      });
+      return;
+    }
+
+    try {
+      await signInWithPopup(auth, provider);
+      router.push('/dashboard');
+    } catch (error: any) {
+      toast({
+        variant: "destructive",
+        title: "Social Login Failed",
+        description: error.message,
+      });
+    }
+  };
 
   return (
     <div className="space-y-4">
@@ -80,13 +120,13 @@ export function LoginForm() {
         </div>
       </div>
        <div className="grid grid-cols-3 gap-2">
-        <Button variant="outline">
+        <Button variant="outline" onClick={() => handleSocialLogin('google')}>
           <Gmail />
         </Button>
-        <Button variant="outline">
+        <Button variant="outline" onClick={() => handleSocialLogin('microsoft')}>
           <Outlook />
         </Button>
-        <Button variant="outline">
+        <Button variant="outline" onClick={() => handleSocialLogin('linkedin')}>
           <LinkedIn />
         </Button>
       </div>
