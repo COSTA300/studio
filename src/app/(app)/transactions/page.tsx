@@ -34,6 +34,14 @@ export default function TransactionsPage() {
       toast({ variant: "destructive", title: "Upgrade Required", description: "This feature is only available for Enterprise users." });
     }
   };
+  
+  const handleImport = () => {
+     if (isEnterprise) {
+      toast({ title: "Import not implemented", description: "This would open a file import dialog." });
+    } else {
+      toast({ variant: "destructive", title: "Upgrade Required", description: "This feature is only available for Enterprise users." });
+    }
+  }
 
   return (
     <div>
@@ -42,7 +50,7 @@ export default function TransactionsPage() {
         description="Manage your income, expenses, and transfers."
       >
         <div className="flex gap-2">
-            <Button variant="outline">
+            <Button variant="outline" onClick={handleImport}>
                 <Upload className="mr-2 h-4 w-4" />
                 Import
             </Button>
