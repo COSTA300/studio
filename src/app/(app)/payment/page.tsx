@@ -40,7 +40,7 @@ export default function PaymentPage() {
               <Input id="zip" placeholder="12345" />
             </div>
           </div>
-          <Button className="w-full">Pay and Upgrade</Button>
+          <Button className="w-full">Pay R300 and Upgrade</Button>
         </CardContent>
       </Card>
     </div>

@@ -10,8 +10,8 @@ export function StatsCards() {
           <DollarSign className="h-4 w-4 text-muted-foreground" />
         </CardHeader>
         <CardContent>
-          <div className="text-2xl font-bold">$45,231.89</div>
-          <p className="text-xs text-muted-foreground">+20.1% from last month</p>
+          <div className="text-2xl font-bold">R0.00</div>
+          <p className="text-xs text-muted-foreground">No data yet</p>
         </CardContent>
       </Card>
       <Card>
@@ -20,8 +20,8 @@ export function StatsCards() {
           <CreditCard className="h-4 w-4 text-muted-foreground" />
         </CardHeader>
         <CardContent>
-          <div className="text-2xl font-bold">$12,873.12</div>
-          <p className="text-xs text-muted-foreground">+15.3% from last month</p>
+          <div className="text-2xl font-bold">R0.00</div>
+          <p className="text-xs text-muted-foreground">No data yet</p>
         </CardContent>
       </Card>
       <Card>
@@ -30,8 +30,8 @@ export function StatsCards() {
           <ArrowUp className="h-4 w-4 text-green-500" />
         </CardHeader>
         <CardContent>
-          <div className="text-2xl font-bold">$32,358.77</div>
-          <p className="text-xs text-muted-foreground">+22.4% from last month</p>
+          <div className="text-2xl font-bold">R0.00</div>
+          <p className="text-xs text-muted-foreground">No data yet</p>
         </CardContent>
       </Card>
       <Card>
@@ -40,8 +40,8 @@ export function StatsCards() {
           <ArrowDown className="h-4 w-4 text-red-500" />
         </CardHeader>
         <CardContent>
-          <div className="text-2xl font-bold">$1,250.00</div>
-          <p className="text-xs text-muted-foreground">3 invoices are overdue</p>
+          <div className="text-2xl font-bold">R0.00</div>
+          <p className="text-xs text-muted-foreground">No overdue invoices</p>
         </CardContent>
       </Card>
     </div>

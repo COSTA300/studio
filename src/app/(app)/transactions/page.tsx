@@ -12,15 +12,7 @@ import { useVersion } from "@/lib/hooks/use-version.tsx";
 import { useToast } from "@/hooks/use-toast";
 import { AddTransactionDialog } from "@/components/transactions/add-transaction-dialog";
 
-const transactions: Transaction[] = [
-  { id: '1', date: new Date().toISOString(), description: 'Monthly Salary', category: 'Salary', amount: 5000, type: 'income' },
-  { id: '2', date: new Date(Date.now() - 2 * 24 * 60 * 60 * 1000).toISOString(), description: 'Grocery Shopping', category: 'Groceries', amount: 150.75, type: 'expense' },
-  { id: '3', date: new Date(Date.now() - 3 * 24 * 60 * 60 * 1000).toISOString(), description: 'Electric Bill', category: 'Utilities', amount: 75.20, type: 'expense' },
-  { id: '4', date: new Date(Date.now() - 5 * 24 * 60 * 60 * 1000).toISOString(), description: 'Freelance Project', category: 'Freelance', amount: 1200, type: 'income' },
-  { id: '5', date: new Date(Date.now() - 7 * 24 * 60 * 60 * 1000).toISOString(), description: 'Rent Payment', category: 'Rent', amount: 1500, type: 'expense' },
-  { id: '6', date: new Date(Date.now() - 10 * 24 * 60 * 60 * 1000).toISOString(), description: 'Dinner with friends', category: 'Entertainment', amount: 80.00, type: 'expense' },
-  { id: '7', date: new Date(Date.now() - 12 * 24 * 60 * 60 * 1000).toISOString(), description: 'Savings Transfer', category: 'Transfer', amount: 500, type: 'transfer' },
-];
+const transactions: Transaction[] = [];
 
 export default function TransactionsPage() {
   const { isEnterprise } = useVersion();
@@ -72,33 +64,37 @@ export default function TransactionsPage() {
           <CardDescription>A complete list of your recorded transactions.</CardDescription>
         </CardHeader>
         <CardContent>
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>Description</TableHead>
-                <TableHead>Category</TableHead>
-                <TableHead>Date</TableHead>
-                <TableHead className="text-right">Amount</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {transactions.map((transaction) => (
-                <TableRow key={transaction.id}>
-                  <TableCell className="font-medium">{transaction.description}</TableCell>
-                  <TableCell>
-                    <Badge variant="outline">{transaction.category}</Badge>
-                  </TableCell>
-                  <TableCell>{format(new Date(transaction.date), 'MMM d, yyyy')}</TableCell>
-                  <TableCell className={`text-right font-medium ${
-                      transaction.type === 'income' ? 'text-green-600' : 
-                      transaction.type === 'expense' ? 'text-red-600' : ''
-                    }`}>
-                    {transaction.type === 'income' ? '+' : transaction.type === 'expense' ? '-' : ''}${transaction.amount.toFixed(2)}
-                  </TableCell>
+          {transactions.length > 0 ? (
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>Description</TableHead>
+                  <TableHead>Category</TableHead>
+                  <TableHead>Date</TableHead>
+                  <TableHead className="text-right">Amount</TableHead>
                 </TableRow>
-              ))}
-            </TableBody>
-          </Table>
+              </TableHeader>
+              <TableBody>
+                {transactions.map((transaction) => (
+                  <TableRow key={transaction.id}>
+                    <TableCell className="font-medium">{transaction.description}</TableCell>
+                    <TableCell>
+                      <Badge variant="outline">{transaction.category}</Badge>
+                    </TableCell>
+                    <TableCell>{format(new Date(transaction.date), 'MMM d, yyyy')}</TableCell>
+                    <TableCell className={`text-right font-medium ${
+                        transaction.type === 'income' ? 'text-green-600' : 
+                        transaction.type === 'expense' ? 'text-red-600' : ''
+                      }`}>
+                      {transaction.type === 'income' ? '+' : transaction.type === 'expense' ? '-' : ''}R{transaction.amount.toFixed(2)}
+                    </TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          ) : (
+             <div className="text-center text-muted-foreground py-12">No transactions recorded yet.</div>
+          )}
         </CardContent>
       </Card>
     </div>
