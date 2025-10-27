@@ -8,7 +8,7 @@ import { Badge } from "@/components/ui/badge";
 import type { Transaction } from "@/lib/types";
 import { Download, PlusCircle, Upload } from "lucide-react";
 import { format } from "date-fns";
-import { useVersion } from "@/lib/hooks/use-version";
+import { useVersion } from "@/lib/hooks/use-version.tsx";
 import { useToast } from "@/hooks/use-toast";
 import { AddTransactionDialog } from "@/components/transactions/add-transaction-dialog";
 

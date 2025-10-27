@@ -2,7 +2,7 @@
 
 import { Bar, BarChart, ResponsiveContainer, XAxis, YAxis, Tooltip, Legend } from "recharts"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { useVersion } from "@/lib/hooks/use-version";
+import { useVersion } from "@/lib/hooks/use-version.tsx";
 import { Lightbulb } from "lucide-react";
 
 const data = [

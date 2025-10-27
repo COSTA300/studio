@@ -12,7 +12,7 @@ import {
 } from "@/components/ui/sidebar";
 import { Search } from "lucide-react";
 import { Input } from "@/components/ui/input";
-import { VersionProvider } from "@/lib/hooks/use-version";
+import { VersionProvider } from "@/lib/hooks/use-version.tsx";
 
 export default function AppLayout({ children }: { children: React.ReactNode }) {
   return (

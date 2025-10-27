@@ -7,7 +7,7 @@ import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
-import { useVersion } from "@/lib/hooks/use-version";
+import { useVersion } from "@/lib/hooks/use-version.tsx";
 
 export default function SettingsPage() {
   const { version, toggleVersion, isEnterprise } = useVersion();
