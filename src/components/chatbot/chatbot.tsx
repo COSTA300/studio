@@ -8,7 +8,7 @@ import { Input } from '@/components/ui/input';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Bot, Loader2, Send, X } from 'lucide-react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { chat, ChatInput } from '@/ai/flows/chatbot';
+import { chat, type ChatInput } from '@/ai/flows/chatbot';
 import { cn } from '@/lib/utils';
 
 type Message = {
