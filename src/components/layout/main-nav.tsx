@@ -9,6 +9,7 @@ import {
   Settings,
   ArrowRightLeft,
   Wand2,
+  Shield,
 } from "lucide-react";
 import {
   SidebarMenu,
@@ -24,6 +25,7 @@ const links = [
 ];
 
 const bottomLinks = [
+    { href: "/admin", label: "Admin", icon: Shield },
     { href: "/settings", label: "Settings", icon: Settings },
 ]
 
