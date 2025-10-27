@@ -12,6 +12,7 @@
  */
 
 import {ai} from '@/ai/genkit';
+import {predictUpcomingFinancialEvents} from '@/ai/flows/predict-upcoming-financial-events';
 import {z} from 'genkit';
 
 const FinancialReportInputSchema = z.object({
@@ -50,7 +51,7 @@ const financialReportPrompt = ai.definePrompt({
   
   Follow the output schema format strictly.
 `,
-  tools: [],
+  tools: [predictUpcomingFinancialEvents],
 });
 
 const generateFinancialReportFlow = ai.defineFlow(
