@@ -18,9 +18,25 @@ import {
 import { CreditCard, LogOut, Settings, User } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { useState } from "react";
 
 export function UserNav() {
     const router = useRouter();
+    // To-do: Replace with real authentication state
+    const [isLoggedIn, setIsLoggedIn] = useState(false);
+
+    if (!isLoggedIn) {
+        return (
+             <Button variant="ghost" className="relative h-8 w-8 rounded-full" onClick={() => router.push('/login')}>
+                <Avatar className="h-9 w-9">
+                    <AvatarFallback>
+                        <User className="h-5 w-5" />
+                    </AvatarFallback>
+                </Avatar>
+             </Button>
+        )
+    }
+
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
@@ -62,7 +78,10 @@ export function UserNav() {
           </DropdownMenuItem>
         </DropdownMenuGroup>
         <DropdownMenuSeparator />
-        <DropdownMenuItem onClick={() => router.push('/login')}>
+        <DropdownMenuItem onClick={() => {
+            setIsLoggedIn(false);
+            router.push('/login');
+        }}>
           <LogOut className="mr-2 h-4 w-4" />
           <span>Log out</span>
         </DropdownMenuItem>
