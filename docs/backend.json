@@ -1,0 +1,440 @@
+{
+  "entities": {
+    "UserProfile": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "UserProfile",
+      "type": "object",
+      "description": "Represents a user's profile within the Khalisonga Financials application.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the user profile."
+        },
+        "firstName": {
+          "type": "string",
+          "description": "User's first name."
+        },
+        "lastName": {
+          "type": "string",
+          "description": "User's last name."
+        },
+        "email": {
+          "type": "string",
+          "description": "User's email address.",
+          "format": "email"
+        },
+        "currencyPreference": {
+          "type": "string",
+          "description": "Preferred currency for displaying financial data."
+        },
+        "notificationPreferences": {
+          "type": "string",
+          "description": "User's notification preferences (e.g., daily, weekly, monthly)."
+        },
+        "businessInformationId": {
+          "type": "string",
+          "description": "Reference to BusinessInformation. (Relationship: UserProfile 1:1 BusinessInformation)"
+        }
+      },
+      "required": [
+        "id",
+        "firstName",
+        "lastName",
+        "email",
+        "currencyPreference",
+        "notificationPreferences"
+      ]
+    },
+    "FinancialTransaction": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "FinancialTransaction",
+      "type": "object",
+      "description": "Represents a financial transaction (income, expense, or transfer).",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the financial transaction."
+        },
+        "userId": {
+          "type": "string",
+          "description": "Reference to UserProfile. (Relationship: UserProfile 1:N FinancialTransaction)"
+        },
+        "transactionDate": {
+          "type": "string",
+          "description": "Date of the transaction.",
+          "format": "date-time"
+        },
+        "amount": {
+          "type": "number",
+          "description": "Amount of the transaction."
+        },
+        "description": {
+          "type": "string",
+          "description": "Detailed description of the transaction."
+        },
+        "categoryId": {
+          "type": "string",
+          "description": "Reference to Category. (Relationship: Category 1:N FinancialTransaction)"
+        },
+        "transactionType": {
+          "type": "string",
+          "description": "Type of the transaction (income, expense, transfer)."
+        }
+      },
+      "required": [
+        "id",
+        "userId",
+        "transactionDate",
+        "amount",
+        "description",
+        "categoryId",
+        "transactionType"
+      ]
+    },
+    "Category": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Category",
+      "type": "object",
+      "description": "Represents a category for financial transactions (e.g., food, rent, salary).",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the category."
+        },
+        "userId": {
+          "type": "string",
+          "description": "Reference to UserProfile. (Relationship: UserProfile 1:N Category)"
+        },
+        "name": {
+          "type": "string",
+          "description": "Name of the category."
+        },
+        "description": {
+          "type": "string",
+          "description": "Description of the category."
+        }
+      },
+      "required": [
+        "id",
+        "userId",
+        "name",
+        "description"
+      ]
+    },
+    "Invoice": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Invoice",
+      "type": "object",
+      "description": "Represents an invoice for a client.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the invoice."
+        },
+        "userId": {
+          "type": "string",
+          "description": "Reference to UserProfile. (Relationship: UserProfile 1:N Invoice)"
+        },
+        "clientId": {
+          "type": "string",
+          "description": "Reference to Client. (Relationship: Client 1:N Invoice)"
+        },
+        "invoiceDate": {
+          "type": "string",
+          "description": "Date the invoice was issued.",
+          "format": "date-time"
+        },
+        "dueDate": {
+          "type": "string",
+          "description": "Date the invoice is due.",
+          "format": "date-time"
+        },
+        "amount": {
+          "type": "number",
+          "description": "Total amount of the invoice."
+        },
+        "status": {
+          "type": "string",
+          "description": "Status of the invoice (e.g., sent, paid, overdue)."
+        },
+        "invoiceLineItemIds": {
+          "type": "array",
+          "description": "References to InvoiceLineItems. (Relationship: Invoice 1:N InvoiceLineItem)",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [
+        "id",
+        "userId",
+        "clientId",
+        "invoiceDate",
+        "dueDate",
+        "amount",
+        "status"
+      ]
+    },
+    "Client": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Client",
+      "type": "object",
+      "description": "Represents a client for invoices.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the client."
+        },
+        "userId": {
+          "type": "string",
+          "description": "Reference to UserProfile. (Relationship: UserProfile 1:N Client)"
+        },
+        "name": {
+          "type": "string",
+          "description": "Name of the client."
+        },
+        "email": {
+          "type": "string",
+          "description": "Email address of the client.",
+          "format": "email"
+        },
+        "phone": {
+          "type": "string",
+          "description": "Phone number of the client."
+        },
+        "address": {
+          "type": "string",
+          "description": "Address of the client."
+        }
+      },
+      "required": [
+        "id",
+        "userId",
+        "name",
+        "email"
+      ]
+    },
+    "InvoiceLineItem": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "InvoiceLineItem",
+      "type": "object",
+      "description": "Represents a line item on an invoice.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the invoice line item."
+        },
+        "invoiceId": {
+          "type": "string",
+          "description": "Reference to Invoice. (Relationship: Invoice 1:N InvoiceLineItem)"
+        },
+        "description": {
+          "type": "string",
+          "description": "Description of the line item."
+        },
+        "quantity": {
+          "type": "number",
+          "description": "Quantity of the item."
+        },
+        "unitPrice": {
+          "type": "number",
+          "description": "Price per unit."
+        },
+        "totalAmount": {
+          "type": "number",
+          "description": "Total amount for the line item."
+        }
+      },
+      "required": [
+        "id",
+        "invoiceId",
+        "description",
+        "quantity",
+        "unitPrice",
+        "totalAmount"
+      ]
+    },
+    "BusinessInformation": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "BusinessInformation",
+      "type": "object",
+      "description": "Stores the business information for a user (only one record per user).",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the business information."
+        },
+        "userId": {
+          "type": "string",
+          "description": "Reference to UserProfile. (Relationship: UserProfile 1:1 BusinessInformation)"
+        },
+        "businessName": {
+          "type": "string",
+          "description": "Name of the business."
+        },
+        "address": {
+          "type": "string",
+          "description": "Address of the business."
+        },
+        "phone": {
+          "type": "string",
+          "description": "Phone number of the business."
+        }
+      },
+      "required": [
+        "id",
+        "userId",
+        "businessName",
+        "address",
+        "phone"
+      ]
+    }
+  },
+  "auth": {
+    "providers": [
+      "password",
+      "anonymous"
+    ]
+  },
+  "firestore": {
+    "structure": [
+      {
+        "path": "/users/{userId}/userProfile",
+        "definition": {
+          "entityName": "UserProfile",
+          "schema": {
+            "$ref": "#/backend/entities/UserProfile"
+          },
+          "description": "Stores user profile information. The 'userId' path parameter represents the unique identifier for the user. Path-based ownership is enforced for security.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "Unique identifier for the user."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/users/{userId}/financialTransactions/{transactionId}",
+        "definition": {
+          "entityName": "FinancialTransaction",
+          "schema": {
+            "$ref": "#/backend/entities/FinancialTransaction"
+          },
+          "description": "Stores financial transactions for a specific user. The 'userId' path parameter represents the unique identifier for the user. Path-based ownership is enforced for security.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "Unique identifier for the user."
+            },
+            {
+              "name": "transactionId",
+              "description": "Unique identifier for the financial transaction."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/users/{userId}/categories/{categoryId}",
+        "definition": {
+          "entityName": "Category",
+          "schema": {
+            "$ref": "#/backend/entities/Category"
+          },
+          "description": "Stores categories for financial transactions for a specific user. The 'userId' path parameter represents the unique identifier for the user. Path-based ownership is enforced for security.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "Unique identifier for the user."
+            },
+            {
+              "name": "categoryId",
+              "description": "Unique identifier for the category."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/users/{userId}/invoices/{invoiceId}",
+        "definition": {
+          "entityName": "Invoice",
+          "schema": {
+            "$ref": "#/backend/entities/Invoice"
+          },
+          "description": "Stores invoices for a specific user. The 'userId' path parameter represents the unique identifier for the user. Path-based ownership is enforced for security.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "Unique identifier for the user."
+            },
+            {
+              "name": "invoiceId",
+              "description": "Unique identifier for the invoice."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/users/{userId}/clients/{clientId}",
+        "definition": {
+          "entityName": "Client",
+          "schema": {
+            "$ref": "#/backend/entities/Client"
+          },
+          "description": "Stores clients for a specific user. The 'userId' path parameter represents the unique identifier for the user. Path-based ownership is enforced for security.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "Unique identifier for the user."
+            },
+            {
+              "name": "clientId",
+              "description": "Unique identifier for the client."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/users/{userId}/invoices/{invoiceId}/invoiceLineItems/{lineItemId}",
+        "definition": {
+          "entityName": "InvoiceLineItem",
+          "schema": {
+            "$ref": "#/backend/entities/InvoiceLineItem"
+          },
+          "description": "Stores invoice line items for a specific invoice of a specific user. The 'userId' path parameter represents the unique identifier for the user. Path-based ownership is enforced for security.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "Unique identifier for the user."
+            },
+            {
+              "name": "invoiceId",
+              "description": "Unique identifier for the invoice."
+            },
+            {
+              "name": "lineItemId",
+              "description": "Unique identifier for the invoice line item."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/users/{userId}/businessInformation",
+        "definition": {
+          "entityName": "BusinessInformation",
+          "schema": {
+            "$ref": "#/backend/entities/BusinessInformation"
+          },
+          "description": "Stores business information for a specific user. The 'userId' path parameter represents the unique identifier for the user. Path-based ownership is enforced for security.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "Unique identifier for the user."
+            }
+          ]
+        }
+      }
+    ],
+    "reasoning": "The Firestore structure is designed to ensure secure and scalable data management for the Khalisonga Financials application. User data is primarily stored under their respective user IDs to maintain privacy and ownership. Financial transactions, categories, invoices, clients, and business information are all organized as subcollections under the `/users/{userId}` path, establishing a clear ownership hierarchy, making security rules simple, and enabling efficient data retrieval. This approach strictly adheres to path-based ownership, enhancing security and simplifying data management. The denormalization of data is avoided due to the clear ownership model. Data segregation is achieved through the use of dedicated collections and subcollections. This structure also addresses the need for secure list operations by ensuring that all data within a given collection shares the same security requirements, supporting the principle that Rules are not Filters (QAPs)."
+  }
+}
