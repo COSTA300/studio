@@ -9,9 +9,15 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
 import { useVersion } from "@/lib/hooks/use-version.tsx";
+import { useRouter } from "next/navigation";
 
 export default function SettingsPage() {
   const { version, toggleVersion, isEnterprise } = useVersion();
+  const router = useRouter();
+
+  const handleUpgrade = () => {
+    router.push('/payment');
+  };
 
   return (
     <div>
@@ -91,7 +97,7 @@ export default function SettingsPage() {
                   onCheckedChange={toggleVersion}
                 />
               </div>
-              <Button disabled={isEnterprise}>Upgrade to Enterprise</Button>
+              <Button onClick={handleUpgrade} disabled={isEnterprise}>Upgrade to Enterprise</Button>
             </CardContent>
           </Card>
         </TabsContent>
