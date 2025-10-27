@@ -2,133 +2,141 @@
  * @fileoverview Firestore Security Rules for Khalisonga Financials application.
  *
  * Core Philosophy:
- * This ruleset enforces a strict user-ownership model. Each user has complete control over their own data,
- * and no user can access data belonging to another user. Data validation is relaxed for prototyping.
+ * This ruleset enforces a strict user-ownership model where each user has exclusive
+ * access to their own data, including profile information, financial transactions,
+ * categories, invoices, clients, and business information.
  *
  * Data Structure:
- * All data is nested under /users/{userId}, creating a clear ownership hierarchy.
- * Subcollections include financialTransactions, categories, invoices, clients, and businessInformation.
+ * All data is nested under /users/{userId}, creating a clear hierarchy for data
+ * ownership and access control.  This structure simplifies security rules and
+ * ensures that users can only access their own data.
  *
  * Key Security Decisions:
- * - All `list` operations are restricted to the owner of the data.
- * - Data validation is minimized to enable rapid prototyping, focusing on authorization-critical fields.
- * - The rules explicitly deny any unauthorized access attempts.
+ * - User listing is disallowed to prevent unauthorized access to user data.
+ * - The rules strictly enforce that only the authenticated user can create,
+ *   read, update, or delete data under their own user ID.
+ * - Write operations are validated to ensure that the user ID in the data matches
+ *   the user ID in the path, maintaining data consistency and preventing
+ *   cross-user data manipulation.
  *
- * Denormalization for Authorization:
- *  - Not used: The data model is structured around user-ownership, so explicit denormalization is not needed. The `userId` parameter in the path is used for authorization.
+ * Denormalization for Authorization: N/A - The data model is structured around
+ * user ownership, eliminating the need for denormalization to enforce access control.
  *
  * Structural Segregation:
- *  - Not used: All user-related data is stored under the `/users/{userId}` path. No structural segregation is needed.
+ * All user-specific data is stored under the /users/{userId} path, ensuring clear
+ * segregation of data and simplified access control rules.
  */
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
+    /**
+     * @description Checks if the request is authenticated.
+     * @return {boolean} True if the request is authenticated, false otherwise.
+     */
     function isSignedIn() {
       return request.auth != null;
     }
 
+    /**
+     * @description Checks if the authenticated user is the owner of the resource.
+     * @param {string} userId The user ID to compare with the authenticated user's ID.
+     * @return {boolean} True if the user is the owner, false otherwise.
+     */
     function isOwner(userId) {
       return isSignedIn() && request.auth.uid == userId;
     }
 
+    /**
+     * @description Checks if the authenticated user is the owner of the resource and the resource exists.
+     * @param {string} userId The user ID to compare with the authenticated user's ID.
+     * @return {boolean} True if the user is the owner and the resource exists, false otherwise.
+     */
     function isExistingOwner(userId) {
       return isOwner(userId) && resource != null;
     }
 
     /**
-     * @description Enforces access control for user profile data.
+     * @description Defines security rules for user profiles.
      * @path /users/{userId}/userProfile
-     * @allow (create) User with matching userId can create their profile.
-     * @allow (get, list, update, delete) User with matching userId can access and modify their profile.
-     * @deny (create) User attempts to create a profile with a mismatched userId.
-     * @deny (get, list, update, delete) User attempts to access or modify a profile with a mismatched userId.
-     * @principle Enforces document ownership for all operations.
+     * @allow (create) User tF33bHIbHEhECUhZZb6DxdwFqt03 creates their own profile under /users/tF33bHIbHEhECUhZZb6DxdwFqt03/userProfile with matching ID.
+     * @deny (create) User tF33bHIbHEhECUhZZb6DxdwFqt03 attempts to create a profile for another user under /users/otherUserId/userProfile.
+     * @principle Enforces document ownership for writes; restricts access to a user's own data tree; validates relational integrity between documents.
      */
-    match /users/{userId}/userProfile {
+    match /users/{userId}/userProfile/main {
       allow get: if isOwner(userId);
-      allow list: if isOwner(userId);
-      allow create: if isOwner(userId);
-      allow update: if isExistingOwner(userId);
+      allow list: if false;
+      allow create: if isOwner(userId) && request.resource.data.id == userId;
+      allow update: if isExistingOwner(userId) && request.resource.data.id == resource.data.id;
       allow delete: if isExistingOwner(userId);
     }
 
     /**
-     * @description Enforces access control for financial transactions.
+     * @description Defines security rules for financial transactions.
      * @path /users/{userId}/financialTransactions/{transactionId}
-     * @allow (create) User with matching userId can create a transaction.
-     * @allow (get, list, update, delete) User with matching userId can access and modify their transactions.
-     * @deny (create) User attempts to create a transaction with a mismatched userId.
-     * @deny (get, list, update, delete) User attempts to access or modify transactions with a mismatched userId.
-     * @principle Enforces document ownership for all operations.
+     * @allow (create) User tF33bHIbHEhECUhZZb6DxdwFqt03 creates a transaction under /users/tF33bHIbHEhECUhZZb6DxdwFqt03/financialTransactions/transaction1 with matching userId.
+     * @deny (create) User tF33bHIbHEhECUhZZb6DxdwFqt03 attempts to create a transaction for another user under /users/otherUserId/financialTransactions/transaction1.
+     * @principle Enforces document ownership for writes; restricts access to a user's own data tree; validates relational integrity between documents.
      */
     match /users/{userId}/financialTransactions/{transactionId} {
       allow get: if isOwner(userId);
       allow list: if isOwner(userId);
-      allow create: if isOwner(userId);
-      allow update: if isExistingOwner(userId);
+      allow create: if isOwner(userId) && request.resource.data.userId == userId;
+      allow update: if isExistingOwner(userId) && request.resource.data.userId == resource.data.userId;
       allow delete: if isExistingOwner(userId);
     }
 
     /**
-     * @description Enforces access control for categories.
+     * @description Defines security rules for categories.
      * @path /users/{userId}/categories/{categoryId}
-     * @allow (create) User with matching userId can create a category.
-     * @allow (get, list, update, delete) User with matching userId can access and modify their categories.
-     * @deny (create) User attempts to create a category with a mismatched userId.
-     * @deny (get, list, update, delete) User attempts to access or modify categories with a mismatched userId.
-     * @principle Enforces document ownership for all operations.
+     * @allow (create) User tF33bHIbHEhECUhZZb6DxdwFqt03 creates a category under /users/tF33bHIbHEhECUhZZb6DxdwFqt03/categories/category1 with matching userId.
+     * @deny (create) User tF33bHIbHEhECUhZZb6DxdwFqt03 attempts to create a category for another user under /users/otherUserId/categories/category1.
+     * @principle Enforces document ownership for writes; restricts access to a user's own data tree; validates relational integrity between documents.
      */
     match /users/{userId}/categories/{categoryId} {
       allow get: if isOwner(userId);
       allow list: if isOwner(userId);
-      allow create: if isOwner(userId);
-      allow update: if isExistingOwner(userId);
+      allow create: if isOwner(userId) && request.resource.data.userId == userId;
+      allow update: if isExistingOwner(userId) && request.resource.data.userId == resource.data.userId;
       allow delete: if isExistingOwner(userId);
     }
 
     /**
-     * @description Enforces access control for invoices.
+     * @description Defines security rules for invoices.
      * @path /users/{userId}/invoices/{invoiceId}
-     * @allow (create) User with matching userId can create an invoice.
-     * @allow (get, list, update, delete) User with matching userId can access and modify their invoices.
-     * @deny (create) User attempts to create an invoice with a mismatched userId.
-     * @deny (get, list, update, delete) User attempts to access or modify invoices with a mismatched userId.
-     * @principle Enforces document ownership for all operations.
+     * @allow (create) User tF33bHIbHEhECUhZZb6DxdwFqt03 creates an invoice under /users/tF33bHIbHEhECUhZZb6DxdwFqt03/invoices/invoice1 with matching userId.
+     * @deny (create) User tF33bHIbHEhECUhZZb6DxdwFqt03 attempts to create an invoice for another user under /users/otherUserId/invoices/invoice1.
+     * @principle Enforces document ownership for writes; restricts access to a user's own data tree; validates relational integrity between documents.
      */
     match /users/{userId}/invoices/{invoiceId} {
       allow get: if isOwner(userId);
       allow list: if isOwner(userId);
-      allow create: if isOwner(userId);
-      allow update: if isExistingOwner(userId);
+      allow create: if isOwner(userId) && request.resource.data.userId == userId;
+      allow update: if isExistingOwner(userId) && request.resource.data.userId == resource.data.userId;
       allow delete: if isExistingOwner(userId);
     }
 
     /**
-     * @description Enforces access control for clients.
+     * @description Defines security rules for clients.
      * @path /users/{userId}/clients/{clientId}
-     * @allow (create) User with matching userId can create a client.
-     * @allow (get, list, update, delete) User with matching userId can access and modify their clients.
-     * @deny (create) User attempts to create a client with a mismatched userId.
-     * @deny (get, list, update, delete) User attempts to access or modify clients with a mismatched userId.
-     * @principle Enforces document ownership for all operations.
+     * @allow (create) User tF33bHIbHEhECUhZZb6DxdwFqt03 creates a client under /users/tF33bHIbHEhECUhZZb6DxdwFqt03/clients/client1 with matching userId.
+     * @deny (create) User tF33bHIbHEhECUhZZb6DxdwFqt03 attempts to create a client for another user under /users/otherUserId/clients/client1.
+     * @principle Enforces document ownership for writes; restricts access to a user's own data tree; validates relational integrity between documents.
      */
     match /users/{userId}/clients/{clientId} {
       allow get: if isOwner(userId);
       allow list: if isOwner(userId);
-      allow create: if isOwner(userId);
-      allow update: if isExistingOwner(userId);
+      allow create: if isOwner(userId) && request.resource.data.userId == userId;
+      allow update: if isExistingOwner(userId) && request.resource.data.userId == resource.data.userId;
       allow delete: if isExistingOwner(userId);
     }
 
     /**
-     * @description Enforces access control for invoice line items.
+     * @description Defines security rules for invoice line items.
      * @path /users/{userId}/invoices/{invoiceId}/invoiceLineItems/{lineItemId}
-     * @allow (create) User with matching userId can create an invoice line item.
-     * @allow (get, list, update, delete) User with matching userId can access and modify their invoice line items.
-     * @deny (create) User attempts to create an invoice line item with a mismatched userId.
-     * @deny (get, list, update, delete) User attempts to access or modify invoice line items with a mismatched userId.
-     * @principle Enforces document ownership for all operations.
+     * @allow (create) User tF33bHIbHEhECUhZZb6DxdwFqt03 creates an invoice line item under /users/tF33bHIbHEhECUhZZb6DxdwFqt03/invoices/invoice1/invoiceLineItems/lineItem1.
+     * @deny (create) User tF33bHIbHEhECUhZZb6DxdwFqt03 attempts to create an invoice line item for another user.
+     * @principle Enforces document ownership for writes; restricts access to a user's own data tree.
      */
     match /users/{userId}/invoices/{invoiceId}/invoiceLineItems/{lineItemId} {
       allow get: if isOwner(userId);
@@ -139,19 +147,17 @@ service cloud.firestore {
     }
 
     /**
-     * @description Enforces access control for business information.
+     * @description Defines security rules for business information.
      * @path /users/{userId}/businessInformation
-     * @allow (create) User with matching userId can create business information.
-     * @allow (get, list, update, delete) User with matching userId can access and modify their business information.
-     * @deny (create) User attempts to create business information with a mismatched userId.
-     * @deny (get, list, update, delete) User attempts to access or modify business information with a mismatched userId.
-     * @principle Enforces document ownership for all operations.
+     * @allow (create) User tF33bHIbHEhECUhZZb6DxdwFqt03 creates business information under /users/tF33bHIbHEhECUhZZb6DxdwFqt03/businessInformation.
+     * @deny (create) User tF33bHIbHEhECUhZZb6DxdwFqt03 attempts to create business information for another user.
+     * @principle Enforces document ownership for writes; restricts access to a user's own data tree.
      */
-    match /users/{userId}/businessInformation {
+    match /users/{userId}/businessInformation/main {
       allow get: if isOwner(userId);
-      allow list: if isOwner(userId);
-      allow create: if isOwner(userId);
-      allow update: if isExistingOwner(userId);
+      allow list: if false;
+      allow create: if isOwner(userId) && request.resource.data.userId == userId;
+      allow update: if isExistingOwner(userId) && request.resource.data.userId == resource.data.userId;
       allow delete: if isExistingOwner(userId);
     }
   }
