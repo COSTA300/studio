@@ -12,7 +12,8 @@ import {
 } from "@/components/ui/sidebar";
 import { Search } from "lucide-react";
 import { Input } from "@/components/ui/input";
-import { VersionProvider } from "@/lib/hooks/use-version.tsx";
+import { VersionProvider } from "@/lib/hooks/use-version";
+import { Chatbot } from "@/components/chatbot/chatbot";
 
 export default function AppLayout({ children }: { children: React.ReactNode }) {
   return (
@@ -45,6 +46,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
           <main className="flex-1 p-4 md:p-6 lg:p-8">
               {children}
           </main>
+          <Chatbot />
         </SidebarInset>
       </SidebarProvider>
     </VersionProvider>
