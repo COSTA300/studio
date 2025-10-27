@@ -1,3 +1,4 @@
+
 "use client";
 
 import { PageHeader } from "@/components/page-header";
@@ -69,7 +70,7 @@ export default function SettingsPage() {
           <Card>
             <CardHeader>
               <CardTitle>Subscription Plan</CardTitle>
-              <CardDescription>Manage your current plan and billing details.</CardDescription>
+              <CardDescription>You are currently on the <span className="font-bold text-primary">{isEnterprise ? "Enterprise" : "Personal"}</span> plan.</CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
               <div className="rounded-lg border p-4 space-y-2">
