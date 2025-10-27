@@ -8,6 +8,7 @@ import {
   FileText,
   Settings,
   ArrowRightLeft,
+  Wand2,
 } from "lucide-react";
 import {
   SidebarMenu,
@@ -19,7 +20,7 @@ const links = [
   { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
   { href: "/transactions", label: "Transactions", icon: ArrowRightLeft },
   { href: "/invoicing", label: "Invoicing", icon: Receipt },
-  { href: "/reports", label: "Reports", icon: FileText },
+  { href: "/ai", label: "AI Assistant", icon: Wand2 },
 ];
 
 const bottomLinks = [
