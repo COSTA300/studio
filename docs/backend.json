@@ -8,7 +8,7 @@
       "properties": {
         "id": {
           "type": "string",
-          "description": "Unique identifier for the user profile."
+          "description": "Unique identifier for the user profile, matching the Firebase Auth UID."
         },
         "firstName": {
           "type": "string",
@@ -25,19 +25,30 @@
         },
         "currencyPreference": {
           "type": "string",
-          "description": "Preferred currency for displaying financial data."
+          "description": "Preferred currency for displaying financial data.",
+          "default": "ZAR"
         },
         "notificationPreferences": {
           "type": "string",
           "description": "User's notification preferences (e.g., daily, weekly, monthly)."
         },
-        "businessInformationId": {
-          "type": "string",
-          "description": "Reference to BusinessInformation. (Relationship: UserProfile 1:1 BusinessInformation)"
-        },
         "accountType": {
           "type": "string",
-          "description": "The type of account the user has (e.g., personal, enterprise)."
+          "description": "The type of account the user has (e.g., personal, enterprise).",
+          "enum": ["personal", "enterprise"]
+        },
+        "businessName": {
+          "type": "string",
+          "description": "Name of the business, required for enterprise accounts."
+        },
+        "businessRegistration": {
+          "type": "string",
+          "description": "Business registration number, required for enterprise accounts."
+        },
+        "companySize": {
+          "type": "string",
+          "description": "The size of the company, required for enterprise accounts.",
+          "enum": ["small", "medium", "large"]
         }
       },
       "required": [
@@ -46,7 +57,8 @@
         "lastName",
         "email",
         "currencyPreference",
-        "notificationPreferences"
+        "notificationPreferences",
+        "accountType"
       ]
     },
     "FinancialTransaction": {
@@ -257,41 +269,6 @@
         "unitPrice",
         "totalAmount"
       ]
-    },
-    "BusinessInformation": {
-      "$schema": "http://json-schema.org/draft-07/schema#",
-      "title": "BusinessInformation",
-      "type": "object",
-      "description": "Stores the business information for a user (only one record per user).",
-      "properties": {
-        "id": {
-          "type": "string",
-          "description": "Unique identifier for the business information."
-        },
-        "userId": {
-          "type": "string",
-          "description": "Reference to UserProfile. (Relationship: UserProfile 1:1 BusinessInformation)"
-        },
-        "businessName": {
-          "type": "string",
-          "description": "Name of the business."
-        },
-        "address": {
-          "type": "string",
-          "description": "Address of the business."
-        },
-        "phone": {
-          "type": "string",
-          "description": "Phone number of the business."
-        }
-      },
-      "required": [
-        "id",
-        "userId",
-        "businessName",
-        "address",
-        "phone"
-      ]
     }
   },
   "auth": {
@@ -305,13 +282,13 @@
   "firestore": {
     "structure": [
       {
-        "path": "/users/{userId}/userProfile",
+        "path": "/users/{userId}/userProfile/main",
         "definition": {
           "entityName": "UserProfile",
           "schema": {
             "$ref": "#/backend/entities/UserProfile"
           },
-          "description": "Stores user profile information. The 'userId' path parameter represents the unique identifier for the user. Path-based ownership is enforced for security.",
+          "description": "Stores user profile and business information in a single document. The 'userId' path parameter represents the unique identifier for the user. Path-based ownership is enforced for security.",
           "params": [
             {
               "name": "userId",
@@ -423,24 +400,8 @@
             }
           ]
         }
-      },
-      {
-        "path": "/users/{userId}/businessInformation",
-        "definition": {
-          "entityName": "BusinessInformation",
-          "schema": {
-            "$ref": "#/backend/entities/BusinessInformation"
-          },
-          "description": "Stores business information for a specific user. The 'userId' path parameter represents the unique identifier for the user. Path-based ownership is enforced for security.",
-          "params": [
-            {
-              "name": "userId",
-              "description": "Unique identifier for the user."
-            }
-          ]
-        }
       }
     ],
-    "reasoning": "The Firestore structure is designed to ensure secure and scalable data management for the Khalisonga Financials application. User data is primarily stored under their respective user IDs to maintain privacy and ownership. Financial transactions, categories, invoices, clients, and business information are all organized as subcollections under the `/users/{userId}` path, establishing a clear ownership hierarchy, making security rules simple, and enabling efficient data retrieval. This approach strictly adheres to path-based ownership, enhancing security and simplifying data management. The denormalization of data is avoided due to the clear ownership model. Data segregation is achieved through the use of dedicated collections and subcollections. This structure also addresses the need for secure list operations by ensuring that all data within a given collection shares the same security requirements, supporting the principle that Rules are not Filters (QAPs)."
+    "reasoning": "The Firestore structure is designed to ensure secure and scalable data management. User data is stored under their respective user IDs to maintain privacy. We've consolidated UserProfile and BusinessInformation into a single document under `/users/{userId}/userProfile/main` to simplify data fetching and management, as it's a 1:1 relationship. Financial transactions, categories, invoices, and clients remain as subcollections under the `/users/{userId}` path, maintaining a clear ownership hierarchy. This structure simplifies security rules, enables efficient queries, and adheres to path-based ownership."
   }
 }

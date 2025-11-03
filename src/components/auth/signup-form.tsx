@@ -8,12 +8,14 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "
 import { Input } from "@/components/ui/input";
 import { useRouter } from "next/navigation";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Gmail, LinkedIn, Outlook } from "@/components/auth/social-icons";
 import { useAuth, useFirestore } from "@/firebase";
 import { createUserWithEmailAndPassword, GoogleAuthProvider, OAuthProvider, signInWithPopup } from "firebase/auth";
 import { useToast } from "@/hooks/use-toast";
-import { doc } from "firebase/firestore";
+import { doc, getDoc } from "firebase/firestore";
 import { setDocumentNonBlocking } from "@/firebase/non-blocking-updates";
+import { AnimatePresence, motion } from "framer-motion";
 
 const formSchema = z.object({
   name: z.string().min(2, { message: "Name must be at least 2 characters." }),
@@ -22,6 +24,17 @@ const formSchema = z.object({
   accountType: z.enum(["personal", "enterprise"], {
     required_error: "You need to select an account type.",
   }),
+  businessName: z.string().optional(),
+  businessRegistration: z.string().optional(),
+  companySize: z.string().optional(),
+}).refine(data => {
+    if (data.accountType === 'enterprise') {
+        return !!data.businessName && !!data.businessRegistration && !!data.companySize;
+    }
+    return true;
+}, {
+    message: "Business details are required for enterprise accounts.",
+    path: ["businessName"], // you can point to any of the enterprise fields
 });
 
 export function SignupForm() {
@@ -32,8 +45,18 @@ export function SignupForm() {
 
     const form = useForm<z.infer<typeof formSchema>>({
         resolver: zodResolver(formSchema),
-        defaultValues: { name: "", email: "", password: "", accountType: "personal" },
+        defaultValues: {
+            name: "",
+            email: "",
+            password: "",
+            accountType: "personal",
+            businessName: "",
+            businessRegistration: "",
+            companySize: "",
+        },
     });
+
+    const accountType = form.watch("accountType");
 
     async function onSubmit(values: z.infer<typeof formSchema>) {
         try {
@@ -42,7 +65,7 @@ export function SignupForm() {
             
             const userProfileRef = doc(firestore, `users/${user.uid}/userProfile`, 'main');
             
-            const profileData = {
+            const profileData: any = {
                 id: user.uid,
                 firstName: values.name.split(' ')[0],
                 lastName: values.name.split(' ').slice(1).join(' ') || '',
@@ -51,6 +74,12 @@ export function SignupForm() {
                 notificationPreferences: 'daily',
                 accountType: values.accountType,
             };
+
+            if (values.accountType === 'enterprise') {
+                profileData.businessName = values.businessName;
+                profileData.businessRegistration = values.businessRegistration;
+                profileData.companySize = values.companySize;
+            }
             
             setDocumentNonBlocking(userProfileRef, profileData, { merge: true });
 
@@ -82,19 +111,36 @@ export function SignupForm() {
           const result = await signInWithPopup(auth, provider);
           const user = result.user;
           const userProfileRef = doc(firestore, `users/${user.uid}/userProfile`, 'main');
-          const accountType = form.getValues("accountType");
+          const docSnap = await getDoc(userProfileRef);
 
-          const profileData = {
-              id: user.uid,
-              firstName: user.displayName?.split(' ')[0] || '',
-              lastName: user.displayName?.split(' ').slice(1).join(' ') || '',
-              email: user.email,
-              currencyPreference: 'ZAR',
-              notificationPreferences: 'daily',
-              accountType: accountType,
-          };
+          if (!docSnap.exists()) {
+             const accountType = form.getValues("accountType");
+             const profileData: any = {
+                id: user.uid,
+                firstName: user.displayName?.split(' ')[0] || '',
+                lastName: user.displayName?.split(' ').slice(1).join(' ') || '',
+                email: user.email,
+                currencyPreference: 'ZAR',
+                notificationPreferences: 'daily',
+                accountType: accountType,
+            };
 
-          setDocumentNonBlocking(userProfileRef, profileData, { merge: true });
+            if (accountType === 'enterprise') {
+                const { businessName, businessRegistration, companySize } = form.getValues();
+                if (!businessName || !businessRegistration || !companySize) {
+                    toast({
+                        variant: "destructive",
+                        title: "Missing Information",
+                        description: "Please fill in all business details for an enterprise account before signing up with a social provider.",
+                    });
+                    return;
+                }
+                profileData.businessName = businessName;
+                profileData.businessRegistration = businessRegistration;
+                profileData.companySize = companySize;
+            }
+            setDocumentNonBlocking(userProfileRef, profileData, { merge: true });
+          }
           router.push('/dashboard');
         } catch (error: any) {
           toast({
@@ -112,10 +158,102 @@ export function SignupForm() {
         <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
           <FormField
             control={form.control}
+            name="accountType"
+            render={({ field }) => (
+              <FormItem className="space-y-3">
+                <FormLabel>Account Type</FormLabel>
+                <FormControl>
+                  <RadioGroup
+                    onValueChange={field.onChange}
+                    defaultValue={field.value}
+                    className="flex space-x-4"
+                  >
+                    <FormItem className="flex items-center space-x-2 space-y-0">
+                      <FormControl>
+                        <RadioGroupItem value="personal" />
+                      </FormControl>
+                      <FormLabel className="font-normal">Personal</FormLabel>
+                    </FormItem>
+                    <FormItem className="flex items-center space-x-2 space-y-0">
+                      <FormControl>
+                        <RadioGroupItem value="enterprise" />
+                      </FormControl>
+                      <FormLabel className="font-normal">Enterprise</FormLabel>
+                    </FormItem>
+                  </RadioGroup>
+                </FormControl>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+
+          <AnimatePresence>
+            {accountType === 'enterprise' && (
+                <motion.div
+                    initial={{ opacity: 0, height: 0 }}
+                    animate={{ opacity: 1, height: 'auto' }}
+                    exit={{ opacity: 0, height: 0 }}
+                    transition={{ duration: 0.3 }}
+                    className="space-y-4 overflow-hidden"
+                >
+                    <FormField
+                        control={form.control}
+                        name="businessName"
+                        render={({ field }) => (
+                        <FormItem>
+                            <FormLabel>Business Name</FormLabel>
+                            <FormControl>
+                            <Input placeholder="Your Company LLC" {...field} />
+                            </FormControl>
+                            <FormMessage />
+                        </FormItem>
+                        )}
+                    />
+                    <FormField
+                        control={form.control}
+                        name="businessRegistration"
+                        render={({ field }) => (
+                        <FormItem>
+                            <FormLabel>Business Registration</FormLabel>
+                            <FormControl>
+                            <Input placeholder="e.g., 2023/123456/07" {...field} />
+                            </FormControl>
+                            <FormMessage />
+                        </FormItem>
+                        )}
+                    />
+                    <FormField
+                        control={form.control}
+                        name="companySize"
+                        render={({ field }) => (
+                        <FormItem>
+                            <FormLabel>Company Size</FormLabel>
+                            <Select onValueChange={field.onChange} defaultValue={field.value}>
+                            <FormControl>
+                                <SelectTrigger>
+                                <SelectValue placeholder="Select company size" />
+                                </SelectTrigger>
+                            </FormControl>
+                            <SelectContent>
+                                <SelectItem value="small">Small (1-50)</SelectItem>
+                                <SelectItem value="medium">Medium (51-500)</SelectItem>
+                                <SelectItem value="large">Large (501+)</SelectItem>
+                            </SelectContent>
+                            </Select>
+                            <FormMessage />
+                        </FormItem>
+                        )}
+                    />
+                </motion.div>
+            )}
+          </AnimatePresence>
+
+          <FormField
+            control={form.control}
             name="name"
             render={({ field }) => (
               <FormItem>
-                <FormLabel>Name</FormLabel>
+                <FormLabel>Your Full Name</FormLabel>
                 <FormControl>
                   <Input placeholder="John Doe" {...field} />
                 </FormControl>
@@ -149,36 +287,7 @@ export function SignupForm() {
               </FormItem>
             )}
           />
-          <FormField
-            control={form.control}
-            name="accountType"
-            render={({ field }) => (
-              <FormItem className="space-y-3">
-                <FormLabel>Account Type</FormLabel>
-                <FormControl>
-                  <RadioGroup
-                    onValueChange={field.onChange}
-                    defaultValue={field.value}
-                    className="flex space-x-4"
-                  >
-                    <FormItem className="flex items-center space-x-2 space-y-0">
-                      <FormControl>
-                        <RadioGroupItem value="personal" />
-                      </FormControl>
-                      <FormLabel className="font-normal">Personal</FormLabel>
-                    </FormItem>
-                    <FormItem className="flex items-center space-x-2 space-y-0">
-                      <FormControl>
-                        <RadioGroupItem value="enterprise" />
-                      </FormControl>
-                      <FormLabel className="font-normal">Enterprise</FormLabel>
-                    </FormItem>
-                  </RadioGroup>
-                </FormControl>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
+          
           <Button type="submit" className="w-full bg-primary hover:bg-primary/90">
               Create Account
           </Button>
@@ -190,7 +299,7 @@ export function SignupForm() {
         </div>
         <div className="relative flex justify-center text-xs uppercase">
           <span className="bg-background px-2 text-muted-foreground">
-            Or continue with
+            Or sign up with
           </span>
         </div>
       </div>

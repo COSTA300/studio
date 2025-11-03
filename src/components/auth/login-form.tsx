@@ -9,9 +9,12 @@ import { Input } from "@/components/ui/input";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Gmail, LinkedIn, Outlook } from "@/components/auth/social-icons";
-import { useAuth } from "@/firebase";
+import { useAuth, useUser } from "@/firebase";
 import { signInWithEmailAndPassword, signInWithPopup, GoogleAuthProvider, OAuthProvider } from "firebase/auth";
 import { useToast } from "@/hooks/use-toast";
+import { setDocumentNonBlocking } from "@/firebase/non-blocking-updates";
+import { doc, getDoc } from "firebase/firestore";
+import { useFirestore } from "@/firebase";
 
 const formSchema = z.object({
   email: z.string().email({ message: "Please enter a valid email address." }),
@@ -21,6 +24,7 @@ const formSchema = z.object({
 export function LoginForm() {
   const router = useRouter();
   const auth = useAuth();
+  const firestore = useFirestore();
   const { toast } = useToast();
 
   const form = useForm<z.infer<typeof formSchema>>({
@@ -48,8 +52,6 @@ export function LoginForm() {
     } else if (providerName === 'microsoft') {
       provider = new OAuthProvider('microsoft.com');
     } else {
-      // Assuming LinkedIn for now, though Firebase doesn't have a native LinkedIn provider.
-      // This would require a custom auth flow. For now, we can show a toast.
        toast({
         title: "LinkedIn Login",
         description: "LinkedIn login is not yet supported in this demo.",
@@ -58,7 +60,25 @@ export function LoginForm() {
     }
 
     try {
-      await signInWithPopup(auth, provider);
+      const result = await signInWithPopup(auth, provider);
+      const user = result.user;
+      
+      const userProfileRef = doc(firestore, `users/${user.uid}/userProfile`, 'main');
+      const docSnap = await getDoc(userProfileRef);
+
+      if (!docSnap.exists()) {
+        const profileData = {
+            id: user.uid,
+            firstName: user.displayName?.split(' ')[0] || '',
+            lastName: user.displayName?.split(' ').slice(1).join(' ') || '',
+            email: user.email,
+            currencyPreference: 'ZAR',
+            notificationPreferences: 'daily',
+            accountType: 'personal', // Default to personal for new social sign-ins
+        };
+        setDocumentNonBlocking(userProfileRef, profileData, { merge: true });
+      }
+
       router.push('/dashboard');
     } catch (error: any) {
       toast({
