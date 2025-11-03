@@ -4,8 +4,11 @@ import { Bar, BarChart, ResponsiveContainer, XAxis, YAxis, Tooltip, Legend } fro
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { useVersion } from "@/lib/hooks/use-version.tsx";
 import { Lightbulb, BarChart2 } from "lucide-react";
+import { FinancialTransaction as Transaction } from "@/lib/types";
 
-const data: { name: string; income: number; expenses: number }[] = [];
+interface OverviewChartProps {
+  transactions: Transaction[] | null;
+}
 
 function PersonalAdvice() {
     return (
@@ -34,25 +37,41 @@ function EmptyChartState() {
   );
 }
 
-export function OverviewChart() {
+export function OverviewChart({ transactions }: OverviewChartProps) {
   const { isEnterprise } = useVersion();
+  
+  const hasData = transactions && transactions.length > 0;
 
-  const chartData = data.length > 0 ? data : [
-    { name: "Jan", income: 0, expenses: 0 },
-    { name: "Feb", income: 0, expenses: 0 },
-    { name: "Mar", income: 0, expenses: 0 },
-    { name: "Apr", income: 0, expenses: 0 },
-    { name: "May", income: 0, expenses: 0 },
-    { name: "Jun", income: 0, expenses: 0 },
-    { name: "Jul", income: 0, expenses: 0 },
-    { name: "Aug", income: 0, expenses: 0 },
-    { name: "Sep", income: 0, expenses: 0 },
-    { name: "Oct", income: 0, expenses: 0 },
-    { name: "Nov", income: 0, expenses: 0 },
-    { name: "Dec", income: 0, expenses: 0 },
-  ];
+  const chartData = hasData 
+    ? Array.from({ length: 12 }, (_, i) => {
+        const month = i;
+        const monthName = new Date(0, i).toLocaleString('default', { month: 'short' });
+        
+        const income = transactions
+          .filter(t => t.transactionType === 'income' && t.transactionDate.toDate().getMonth() === month)
+          .reduce((sum, t) => sum + t.amount, 0);
+          
+        const expenses = transactions
+          .filter(t => t.transactionType === 'expense' && t.transactionDate.toDate().getMonth() === month)
+          .reduce((sum, t) => sum + t.amount, 0);
 
-  const hasData = data.length > 0;
+        return { name: monthName, income, expenses };
+      })
+    : [
+      { name: "Jan", income: 0, expenses: 0 },
+      { name: "Feb", income: 0, expenses: 0 },
+      { name: "Mar", income: 0, expenses: 0 },
+      { name: "Apr", income: 0, expenses: 0 },
+      { name: "May", income: 0, expenses: 0 },
+      { name: "Jun", income: 0, expenses: 0 },
+      { name: "Jul", income: 0, expenses: 0 },
+      { name: "Aug", income: 0, expenses: 0 },
+      { name: "Sep", income: 0, expenses: 0 },
+      { name: "Oct", income: 0, expenses: 0 },
+      { name: "Nov", income: 0, expenses: 0 },
+      { name: "Dec", income: 0, expenses: 0 },
+    ];
+
 
   return (
     <Card>
@@ -103,5 +122,5 @@ export function OverviewChart() {
         )}
       </CardContent>
     </Card>
-  )
+  );
 }

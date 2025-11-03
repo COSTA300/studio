@@ -1,10 +1,13 @@
-export type Transaction = {
+import type { Timestamp } from 'firebase/firestore';
+
+export type FinancialTransaction = {
   id: string;
-  date: string;
+  transactionDate: Timestamp;
   description: string;
-  category: 'Groceries' | 'Utilities' | 'Rent' | 'Salary' | 'Freelance' | 'Entertainment' | 'Transfer';
+  categoryId: string;
   amount: number;
-  type: 'income' | 'expense' | 'transfer';
+  transactionType: 'income' | 'expense' | 'transfer';
+  userId: string;
 };
 
 export type Invoice = {

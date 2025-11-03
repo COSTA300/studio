@@ -31,6 +31,9 @@ import {
 } from "@/components/ui/select";
 import { useToast } from "@/hooks/use-toast";
 import { useState } from "react";
+import { useFirestore, useUser } from "@/firebase";
+import { addDoc, collection, Timestamp } from "firebase/firestore";
+import { addDocumentNonBlocking } from "@/firebase/non-blocking-updates";
 
 const formSchema = z.object({
   type: z.enum(["income", "expense", "transfer"]),
@@ -43,6 +46,9 @@ const formSchema = z.object({
 export function AddTransactionDialog({ children }: { children: React.ReactNode }) {
   const { toast } = useToast();
   const [open, setOpen] = useState(false);
+  const firestore = useFirestore();
+  const { user } = useUser();
+
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
     defaultValues: {
@@ -55,7 +61,30 @@ export function AddTransactionDialog({ children }: { children: React.ReactNode }
   });
 
   function onSubmit(values: z.infer<typeof formSchema>) {
-    console.log(values);
+    if (!user) {
+      toast({
+        variant: "destructive",
+        title: "Not authenticated",
+        description: "You must be logged in to add a transaction.",
+      });
+      return;
+    }
+
+    const transactionData = {
+      ...values,
+      userId: user.uid,
+      transactionDate: Timestamp.fromDate(new Date(values.date)),
+    };
+    
+    // The date field from the form is already included in `values`
+    // so we don't want to duplicate it.
+    // @ts-ignore
+    delete transactionData.date;
+    
+    const transactionsColRef = collection(firestore, `users/${user.uid}/financialTransactions`);
+
+    addDocumentNonBlocking(transactionsColRef, transactionData);
+    
     toast({
       title: "Transaction Added",
       description: `Successfully added ${values.description}.`,
